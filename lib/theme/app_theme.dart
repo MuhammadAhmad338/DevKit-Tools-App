@@ -28,25 +28,25 @@ abstract final class AppTheme {
       secondary: dark ? accentDark : accent,
       onSecondary: dark ? const Color(0xFF042F2E) : Colors.white,
       tertiary: highlight,
-      surface: dark ? const Color(0xFF080D17) : const Color(0xFFF5F7FB),
+      surface: dark ? const Color(0xFF080808) : const Color(0xFFF5F7FB),
       onSurface: dark ? const Color(0xFFF1F5F9) : const Color(0xFF172033),
       onSurfaceVariant: dark
-          ? const Color(0xFFA8B3C5)
+          ? const Color(0xFFB3B3B3)
           : const Color(0xFF5B677A),
-      outline: dark ? const Color(0xFF475569) : const Color(0xFF94A3B8),
-      outlineVariant: dark ? const Color(0xFF263348) : const Color(0xFFD8E0EC),
-      surfaceContainerLowest: dark ? const Color(0xFF060A12) : Colors.white,
+      outline: dark ? const Color(0xFF575757) : const Color(0xFF94A3B8),
+      outlineVariant: dark ? const Color(0xFF2E2E2E) : const Color(0xFFD8E0EC),
+      surfaceContainerLowest: dark ? Colors.black : Colors.white,
       surfaceContainerLow: dark
-          ? const Color(0xFF0D1524)
+          ? const Color(0xFF101010)
           : const Color(0xFFF8FAFC),
       surfaceContainer: dark
-          ? const Color(0xFF111B2D)
+          ? const Color(0xFF161616)
           : const Color(0xFFF0F4F9),
       surfaceContainerHigh: dark
-          ? const Color(0xFF172235)
+          ? const Color(0xFF1C1C1C)
           : const Color(0xFFEBF0F7),
       surfaceContainerHighest: dark
-          ? const Color(0xFF1D2A3E)
+          ? const Color(0xFF242424)
           : const Color(0xFFE8EEF8),
     );
     return ThemeData(
@@ -64,7 +64,7 @@ abstract final class AppTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: dark ? const Color(0xFF0F1828) : Colors.white,
+        color: dark ? const Color(0xFF121212) : Colors.white,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -73,7 +73,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark ? const Color(0xFF101A2B) : Colors.white,
+        fillColor: dark ? const Color(0xFF141414) : Colors.white,
         hintStyle: TextStyle(color: scheme.onSurfaceVariant),
         prefixIconColor: scheme.onSurfaceVariant,
         suffixIconColor: scheme.onSurfaceVariant,
@@ -96,7 +96,7 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 72,
-        backgroundColor: dark ? const Color(0xFF0D1524) : Colors.white,
+        backgroundColor: dark ? const Color(0xFF0E0E0E) : Colors.white,
         surfaceTintColor: Colors.transparent,
         indicatorColor: scheme.primary.withValues(alpha: dark ? .22 : .13),
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -119,7 +119,7 @@ abstract final class AppTheme {
         }),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: dark ? const Color(0xFF0F1828) : Colors.white,
+        backgroundColor: dark ? const Color(0xFF121212) : Colors.white,
         selectedColor: scheme.primary.withValues(alpha: dark ? .2 : .12),
         disabledColor: scheme.surfaceContainer,
         side: BorderSide(color: scheme.outlineVariant),

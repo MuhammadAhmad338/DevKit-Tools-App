@@ -122,30 +122,42 @@ class _AiChatScreenState extends State<AiChatScreen> {
       SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
           child: Row(
             children: [
               Expanded(
                 child: TextField(
                   controller: controller,
                   minLines: 1,
-                  maxLines: 4,
+                  maxLines: 3,
+                  style: const TextStyle(fontSize: 14),
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
                   decoration: const InputDecoration(
                     hintText: 'Ask about code or developer tools…',
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               IconButton.filled(
                 onPressed: loading ? null : _send,
+                iconSize: 18,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
                 icon: loading
                     ? const SizedBox.square(
-                        dimension: 18,
+                        dimension: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(LucideIcons.arrowUp),
+                    : const Icon(LucideIcons.send),
               ),
             ],
           ),

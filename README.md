@@ -8,6 +8,8 @@ An offline-first Flutter toolkit for Android and iOS. The first milestone includ
 - UUID v4 and customizable password generation
 - word, character, line, and reading-time counts
 - Unix timestamp and ISO date conversion
+- HTML entity escaping and unescaping
+- text case, number base, query parameter, JSON string, and color conversion
 - persistent favorites, recent-tool history, and theme preference
 - Gemini AI chat with direct and server-backed connection modes
 - streaming Gemini responses with Markdown-formatted chat output

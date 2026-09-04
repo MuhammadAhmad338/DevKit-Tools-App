@@ -122,6 +122,12 @@ class _ToolScreenState extends State<ToolScreen> {
       'json' => '{"hello": "world"}',
       'jwt' => 'Paste a JWT token',
       'timestamp' => 'Unix seconds, milliseconds, or an ISO date',
+      'html' => '<p class="intro">Hello & welcome</p>',
+      'case' => 'hello world example',
+      'number-base' => 'Enter a decimal, HEX, or binary number',
+      'query' => 'page=2&sort=newest or {"page": 2}',
+      'json-string' => 'Enter text, or a quoted JSON string to unescape',
+      'color' => '#2563EB or rgb(37, 99, 235)',
       _ => 'Enter text',
     };
     return Column(
@@ -236,6 +242,69 @@ class _ToolScreenState extends State<ToolScreen> {
           'Date → timestamp',
           () => ToolActions.dateToTimestamp(input.text),
         ),
+      ],
+      'html' => [
+        button(
+          'Escape HTML',
+          LucideIcons.codeXml,
+          () => ToolActions.encodeHtml(input.text),
+        ),
+        alternate('Unescape', () => ToolActions.decodeHtml(input.text)),
+      ],
+      'case' => [
+        button(
+          'Title Case',
+          LucideIcons.letterText,
+          () => ToolActions.titleCase(input.text),
+        ),
+        alternate('camelCase', () => ToolActions.camelCase(input.text)),
+        alternate('snake_case', () => ToolActions.snakeCase(input.text)),
+        alternate('kebab-case', () => ToolActions.kebabCase(input.text)),
+        alternate('UPPERCASE', () => input.text.toUpperCase()),
+        alternate('lowercase', () => input.text.toLowerCase()),
+      ],
+      'number-base' => [
+        button(
+          'Decimal → HEX',
+          LucideIcons.binary,
+          () => ToolActions.decimalToHex(input.text),
+        ),
+        alternate(
+          'Decimal → binary',
+          () => ToolActions.decimalToBinary(input.text),
+        ),
+        alternate('HEX → decimal', () => ToolActions.hexToDecimal(input.text)),
+        alternate(
+          'Binary → decimal',
+          () => ToolActions.binaryToDecimal(input.text),
+        ),
+      ],
+      'query' => [
+        button(
+          'Parse query',
+          LucideIcons.listTree,
+          () => ToolActions.parseQuery(input.text),
+        ),
+        alternate('Build from JSON', () => ToolActions.buildQuery(input.text)),
+      ],
+      'json-string' => [
+        button(
+          'Escape string',
+          LucideIcons.braces,
+          () => ToolActions.escapeJsonString(input.text),
+        ),
+        alternate(
+          'Unescape string',
+          () => ToolActions.unescapeJsonString(input.text),
+        ),
+      ],
+      'color' => [
+        button(
+          'HEX → RGB',
+          LucideIcons.palette,
+          () => ToolActions.hexToRgb(input.text),
+        ),
+        alternate('RGB → HEX', () => ToolActions.rgbToHex(input.text)),
       ],
       _ => [],
     };

@@ -47,5 +47,29 @@ void main() {
         ),
       ),
     );
+    expect(
+      ToolActions.encodeHtml('<b>A & B</b>'),
+      '&lt;b&gt;A &amp; B&lt;/b&gt;',
+    );
+    expect(ToolActions.decodeHtml('&lt;b&gt;A&#33;&lt;/b&gt;'), '<b>A!</b>');
+    expect(ToolActions.camelCase('Hello, useful world!'), 'helloUsefulWorld');
+    expect(ToolActions.snakeCase('HTTP response code'), 'http_response_code');
+    expect(ToolActions.decimalToHex('255'), 'FF');
+    expect(ToolActions.binaryToDecimal('0b11111111'), '255');
+    expect(
+      ToolActions.parseQuery('tag=dart&page=2'),
+      '{\n  "tag": "dart",\n  "page": "2"\n}',
+    );
+    expect(
+      ToolActions.parseQuery('tag=dart&tag=flutter'),
+      '{\n  "tag": [\n    "dart",\n    "flutter"\n  ]\n}',
+    );
+    expect(
+      ToolActions.buildQuery('{"tag":"dart","page":2}'),
+      'tag=dart&page=2',
+    );
+    expect(ToolActions.unescapeJsonString('"hello\\nworld"'), 'hello\nworld');
+    expect(ToolActions.hexToRgb('#2563EB'), 'rgb(37, 99, 235)');
+    expect(ToolActions.rgbToHex('rgb(37, 99, 235)'), '#2563EB');
   });
 }

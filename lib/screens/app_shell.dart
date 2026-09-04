@@ -1,9 +1,9 @@
+
+import 'home_screen.dart';
+import 'ai_chat_screen.dart';
+import '../state/app_state.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-
-import '../state/app_state.dart';
-import 'ai_chat_screen.dart';
-import 'home_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});

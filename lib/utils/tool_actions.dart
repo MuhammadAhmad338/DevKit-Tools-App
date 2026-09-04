@@ -13,6 +13,165 @@ abstract final class ToolActions {
   static String encodeUrl(String input) => Uri.encodeComponent(input);
   static String decodeUrl(String input) => Uri.decodeComponent(input);
 
+  static String encodeHtml(String input) => input
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+
+  static String decodeHtml(String input) => input.replaceAllMapped(
+    RegExp(r'&(amp|lt|gt|quot|apos|#39|#x[0-9a-fA-F]+|#[0-9]+);'),
+    (match) {
+      final entity = match.group(1)!;
+      const named = {
+        'amp': '&',
+        'lt': '<',
+        'gt': '>',
+        'quot': '"',
+        'apos': "'",
+        '#39': "'",
+      };
+      if (named.containsKey(entity)) return named[entity]!;
+      final radix = entity.startsWith('#x') ? 16 : 10;
+      final digits = entity.substring(radix == 16 ? 2 : 1);
+      final value = int.tryParse(digits, radix: radix);
+      return value == null ? match.group(0)! : String.fromCharCode(value);
+    },
+  );
+
+  static List<String> _words(String input) {
+    final spaced = input
+        .replaceAllMapped(
+          RegExp(r'([a-z0-9])([A-Z])'),
+          (match) => '${match.group(1)} ${match.group(2)}',
+        )
+        .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+        .trim();
+    return spaced.isEmpty
+        ? const []
+        : spaced
+              .split(RegExp(r'\s+'))
+              .map((word) => word.toLowerCase())
+              .toList();
+  }
+
+  static String titleCase(String input) => _words(
+    input,
+  ).map((word) => '${word[0].toUpperCase()}${word.substring(1)}').join(' ');
+  static String camelCase(String input) {
+    final words = _words(input);
+    if (words.isEmpty) return '';
+    return words.first +
+        words
+            .skip(1)
+            .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+            .join();
+  }
+
+  static String snakeCase(String input) => _words(input).join('_');
+  static String kebabCase(String input) => _words(input).join('-');
+
+  static String decimalToHex(String input) =>
+      int.parse(input.trim()).toRadixString(16).toUpperCase();
+  static String decimalToBinary(String input) =>
+      int.parse(input.trim()).toRadixString(2);
+  static String hexToDecimal(String input) => int.parse(
+    input.trim().replaceFirst(RegExp(r'^0x', caseSensitive: false), ''),
+    radix: 16,
+  ).toString();
+  static String binaryToDecimal(String input) => int.parse(
+    input.trim().replaceFirst(RegExp(r'^0b', caseSensitive: false), ''),
+    radix: 2,
+  ).toString();
+
+  static String parseQuery(String input) {
+    final value = input.trim();
+    final uri = value.contains('?')
+        ? Uri.parse(value)
+        : Uri.parse('https://local.invalid/?$value');
+    final grouped = <String, dynamic>{};
+    for (final entry in uri.queryParametersAll.entries) {
+      grouped[entry.key] = entry.value.length == 1
+          ? entry.value.first
+          : entry.value;
+    }
+    return const JsonEncoder.withIndent('  ').convert(grouped);
+  }
+
+  static String buildQuery(String input) {
+    final value = jsonDecode(input) as Map<String, dynamic>;
+    final pairs = <String>[];
+    for (final entry in value.entries) {
+      final values = entry.value is List ? entry.value as List : [entry.value];
+      for (final item in values) {
+        if (item == null) continue;
+        pairs.add(
+          '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(item.toString())}',
+        );
+      }
+    }
+    return pairs.join('&');
+  }
+
+  static String escapeJsonString(String input) => jsonEncode(input);
+  static String unescapeJsonString(String input) {
+    final decoded = jsonDecode(input);
+    if (decoded is! String) {
+      throw const FormatException('Enter a quoted JSON string to unescape.');
+    }
+    return decoded;
+  }
+
+  static String hexToRgb(String input) {
+    var hex = input.trim().replaceFirst('#', '');
+    if (hex.length == 3 || hex.length == 4) {
+      hex = hex.split('').map((character) => '$character$character').join();
+    }
+    if (hex.length != 6 && hex.length != 8) {
+      throw const FormatException('Use a 3, 4, 6, or 8 digit HEX color.');
+    }
+    final value = int.tryParse(hex, radix: 16);
+    if (value == null) {
+      throw const FormatException('That is not a valid HEX color.');
+    }
+    final channels = <int>[
+      int.parse(hex.substring(0, 2), radix: 16),
+      int.parse(hex.substring(2, 4), radix: 16),
+      int.parse(hex.substring(4, 6), radix: 16),
+    ];
+    if (hex.length == 8) {
+      final alpha = int.parse(hex.substring(6, 8), radix: 16) / 255;
+      return 'rgba(${channels.join(', ')}, ${alpha.toStringAsFixed(2)})';
+    }
+    return 'rgb(${channels.join(', ')})';
+  }
+
+  static String rgbToHex(String input) {
+    final matches = RegExp(
+      r'[\d.]+',
+    ).allMatches(input).map((m) => m.group(0)!).toList();
+    if (matches.length < 3 || matches.length > 4) {
+      throw const FormatException('Use RGB values such as rgb(37, 99, 235).');
+    }
+    final rgb = matches.take(3).map(int.parse).toList();
+    if (rgb.any((channel) => channel < 0 || channel > 255)) {
+      throw const FormatException('RGB channels must be between 0 and 255.');
+    }
+    final buffer = StringBuffer('#');
+    for (final channel in rgb) {
+      buffer.write(channel.toRadixString(16).padLeft(2, '0'));
+    }
+    if (matches.length == 4) {
+      final alpha = double.parse(matches[3]);
+      if (alpha < 0 || alpha > 1) {
+        throw const FormatException('Alpha must be between 0 and 1.');
+      }
+      buffer.write((alpha * 255).round().toRadixString(16).padLeft(2, '0'));
+    }
+    return buffer.toString().toUpperCase();
+  }
+
   static String decodeJwt(String input) {
     final parts = input.trim().split('.');
     if (parts.length < 2) {

@@ -1,4 +1,4 @@
-package com.example.devkittoolsapp
+package com.devkittools.app
 
 import io.flutter.embedding.android.FlutterActivity
 

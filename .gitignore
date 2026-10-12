@@ -36,6 +36,10 @@ migrate_working_dir/
 # Local mobile API credentials
 /lib/config/local_secrets.dart
 
+# Android keystore
+**/*.jks
+**/key.properties
+
 # Symbolication related
 app.*.symbols
 

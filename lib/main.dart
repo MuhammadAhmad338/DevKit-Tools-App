@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:devkittoolsapp/theme/app_theme.dart' show AppTheme;
 import 'package:devkittoolsapp/screens/app_shell.dart' show AppShell;
 import 'package:devkittoolsapp/screens/splash_screen.dart' show SplashScreen;
+import 'package:devkittoolsapp/screens/overview_screen.dart'
+    show OverviewScreen;
+import 'package:devkittoolsapp/screens/getstarted_screen.dart'
+    show GetStartedScreen;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +30,13 @@ class DevKitToolsApp extends StatelessWidget {
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: state.themeMode,
-        home: const SplashScreen(child: AppShell()),
+        initialRoute: state.hasCompletedOnboarding ? '/splash' : '/overview',
+        routes: {
+          '/splash': (context) => const SplashScreen(child: AppShell()),
+          '/overview': (context) => const OverviewScreen(),
+          '/getstarted': (context) => const GetStartedScreen(),
+          '/home': (context) => const SplashScreen(child: AppShell()),
+        },
       ),
     ),
   );

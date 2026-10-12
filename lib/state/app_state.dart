@@ -5,6 +5,7 @@ class AppState extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
   final Set<String> favorites = {};
   final List<String> history = [];
+  bool hasCompletedOnboarding = false;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -15,6 +16,7 @@ class AppState extends ChangeNotifier {
     };
     favorites.addAll(prefs.getStringList('favorites') ?? const []);
     history.addAll(prefs.getStringList('history') ?? const []);
+    hasCompletedOnboarding = prefs.getBool('onboarding_complete') ?? false;
   }
 
   Future<void> cycleTheme() async {
@@ -42,6 +44,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('history', history);
+  }
+
+  Future<void> completeOnboarding() async {
+    hasCompletedOnboarding = true;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('onboarding_complete', true);
   }
 }
 

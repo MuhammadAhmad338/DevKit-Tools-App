@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
+import 'tool_screen.dart';
 import '../models/dev_tool.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/tool_card.dart';
-import 'tool_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.favoritesOnly = false});

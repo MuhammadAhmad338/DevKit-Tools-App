@@ -1,7 +1,7 @@
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 class SubscriptionService {
-  static const String _apiKey = 'YOUR_REVENUECAT_API_KEY';
+  static const String _apiKey = 'goog_EXgEucUeLrATFkbEtwtrXTuBJfo';
   static bool _isConfigured = false;
 
   // Product IDs - These should match your RevenueCat dashboard configuration
@@ -28,7 +28,11 @@ class SubscriptionService {
     }
   }
 
+  static bool get isConfigured => _isConfigured;
+
   static Future<bool> isPremium() async {
+    if (!_isConfigured) return false;
+    
     try {
       final customerInfo = await Purchases.getCustomerInfo();
       return customerInfo.entitlements.all[entitlementId]?.isActive ?? false;
@@ -39,6 +43,10 @@ class SubscriptionService {
   }
 
   static Future<Map<String, Package>> getAvailablePackages() async {
+    if (!_isConfigured) {
+      throw Exception('RevenueCat not configured. Please add your API key.');
+    }
+    
     try {
       final offerings = await Purchases.getOfferings();
       final currentOffering = offerings.current;
@@ -58,6 +66,10 @@ class SubscriptionService {
   }
 
   static Future<void> purchaseMonthly() async {
+    if (!_isConfigured) {
+      throw Exception('RevenueCat not configured. Please add your API key.');
+    }
+    
     try {
       final offerings = await Purchases.getOfferings();
       final monthly = offerings.current?.monthly;
@@ -73,6 +85,10 @@ class SubscriptionService {
   }
 
   static Future<void> purchaseYearly() async {
+    if (!_isConfigured) {
+      throw Exception('RevenueCat not configured. Please add your API key.');
+    }
+    
     try {
       final offerings = await Purchases.getOfferings();
       final yearly = offerings.current?.annual;
@@ -88,6 +104,10 @@ class SubscriptionService {
   }
 
   static Future<void> restorePurchases() async {
+    if (!_isConfigured) {
+      throw Exception('RevenueCat not configured. Please add your API key.');
+    }
+    
     try {
       await Purchases.syncPurchases();
     } catch (e) {
@@ -97,6 +117,8 @@ class SubscriptionService {
   }
 
   static Future<EntitlementInfo?> getEntitlementInfo() async {
+    if (!_isConfigured) return null;
+    
     try {
       final customerInfo = await Purchases.getCustomerInfo();
       return customerInfo.entitlements.all[entitlementId];
@@ -107,6 +129,8 @@ class SubscriptionService {
   }
 
   static Future<CustomerInfo?> getCustomerInfo() async {
+    if (!_isConfigured) return null;
+    
     try {
       return await Purchases.getCustomerInfo();
     } catch (e) {

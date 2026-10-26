@@ -59,6 +59,7 @@ class OverviewScreen extends StatelessWidget {
               ),
               const SizedBox(height: 40),
               _FeatureCard(
+                number: 1,
                 icon: LucideIcons.zap,
                 title: 'Lightning Fast',
                 description:
@@ -66,6 +67,7 @@ class OverviewScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _FeatureCard(
+                number: 2,
                 icon: LucideIcons.shield,
                 title: '100% Private',
                 description:
@@ -73,6 +75,7 @@ class OverviewScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _FeatureCard(
+                number: 3,
                 icon: LucideIcons.wifiOff,
                 title: 'Works Offline',
                 description:
@@ -126,11 +129,13 @@ class OverviewScreen extends StatelessWidget {
 
 class _FeatureCard extends StatelessWidget {
   const _FeatureCard({
+    required this.number,
     required this.icon,
     required this.title,
     required this.description,
   });
 
+  final int number;
   final IconData icon;
   final String title;
   final String description;
@@ -154,7 +159,16 @@ class _FeatureCard extends StatelessWidget {
               color: AppTheme.brand.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: AppTheme.brand, size: 24),
+            child: Center(
+              child: Text(
+                '$number',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.brand,
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(

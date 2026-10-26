@@ -16,16 +16,19 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
 
   final List<OnboardingStep> _steps = const [
     OnboardingStep(
+      stepNumber: 1,
       icon: LucideIcons.grid2x2,
       title: 'Browse Tools',
       description: 'Explore our collection of developer tools organized by category. Search or filter to find exactly what you need.',
     ),
     OnboardingStep(
+      stepNumber: 2,
       icon: LucideIcons.star,
       title: 'Save Favorites',
       description: 'Star your most-used tools for quick access. They\'ll appear in the Favorites tab for instant reach.',
     ),
     OnboardingStep(
+      stepNumber: 3,
       icon: LucideIcons.sparkles,
       title: 'AI Assistant',
       description: 'Need help? Ask our AI assistant for coding guidance, explanations, or quick solutions.',
@@ -84,7 +87,10 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
                 onPageChanged: (index) => setState(() => _currentPage = index),
                 itemCount: _steps.length,
                 itemBuilder: (context, index) {
-                  return _OnboardingPage(step: _steps[index]);
+                  return _OnboardingPage(
+                    step: _steps[index],
+                    totalSteps: _steps.length,
+                  );
                 },
               ),
             ),
@@ -148,9 +154,13 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
 }
 
 class _OnboardingPage extends StatelessWidget {
-  const _OnboardingPage({required this.step});
+  const _OnboardingPage({
+    required this.step,
+    required this.totalSteps,
+  });
 
   final OnboardingStep step;
+  final int totalSteps;
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +169,22 @@ class _OnboardingPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppTheme.brand.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              'Step ${step.stepNumber} of $totalSteps',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.brand,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
           Container(
             width: 140,
             height: 140,
@@ -199,11 +225,13 @@ class _OnboardingPage extends StatelessWidget {
 
 class OnboardingStep {
   const OnboardingStep({
+    required this.stepNumber,
     required this.icon,
     required this.title,
     required this.description,
   });
 
+  final int stepNumber;
   final IconData icon;
   final String title;
   final String description;

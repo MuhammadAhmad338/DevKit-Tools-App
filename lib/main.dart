@@ -12,9 +12,17 @@ import 'package:devkittoolsapp/services/subscription_service.dart'
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await SubscriptionService.configure();
+
   final appState = AppState();
   await appState.load();
+
+  // Enable subscription features if RevenueCat was configured successfully
+  if (SubscriptionService.isConfigured) {
+    appState.subscriptionsEnabled = true;
+  }
+
   runApp(DevKitToolsApp(state: appState));
 }
 

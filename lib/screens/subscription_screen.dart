@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../theme/app_theme.dart';
@@ -26,6 +27,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 
   Future<void> _loadPackages() async {
+    if (!SubscriptionService.isConfigured) {
+      if (mounted) {
+        setState(() {
+          _isLoadingPackages = false;
+          _errorMessage = 'RevenueCat not configured. Please add your API key in subscription_service.dart to enable subscriptions.';
+        });
+      }
+      return;
+    }
+    
     setState(() => _isLoadingPackages = true);
     try {
       final packages = await SubscriptionService.getAvailablePackages();
@@ -47,6 +58,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 
   Future<void> _handlePurchase() async {
+    if (!SubscriptionService.isConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('RevenueCat not configured. Please add your API key.')),
+      );
+      return;
+    }
+    
     setState(() => _isLoading = true);
     try {
       if (_selectedPlan) {
@@ -62,7 +80,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Purchase failed: $e')),
+          SnackBar(content: Text(_getUserFriendlyError(e))),
         );
       }
     } finally {
@@ -73,6 +91,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 
   Future<void> _handleRestore() async {
+    if (!SubscriptionService.isConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('RevenueCat not configured. Please add your API key.')),
+      );
+      return;
+    }
+    
     setState(() => _isLoading = true);
     try {
       await SubscriptionService.restorePurchases();
@@ -86,7 +111,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Restore failed: $e')),
+          SnackBar(content: Text(_getUserFriendlyError(e))),
         );
       }
     } finally {
@@ -94,6 +119,30 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  String _getUserFriendlyError(Object e) {
+    if (e is PlatformException) {
+      final code = e.details?['readableErrorCode']?.toString() ?? '';
+      switch (code) {
+        case 'PurchaseNotAllowedError':
+          return 'Purchases are not available on this device. Please check your Google Play Store and account setup.';
+        case 'PurchaseCancelledError':
+          return 'Purchase was cancelled.';
+        case 'StoreProblemError':
+          return 'There was a problem with the Play Store. Please try again later.';
+        case 'NetworkError':
+          return 'Network error. Please check your internet connection and try again.';
+        case 'ProductNotAvailableForPurchaseError':
+          return 'This product is not available for purchase right now.';
+        case 'ProductAlreadyPurchasedError':
+          return 'You already own this subscription. Try restoring purchases.';
+        default:
+          final msg = e.message ?? 'An unexpected error occurred.';
+          return msg;
+      }
+    }
+    return 'An unexpected error occurred. Please try again.';
   }
 
   String _formatPrice(Package package) {
@@ -197,31 +246,24 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         description: 'Compare texts and find differences',
                       ),
                       const SizedBox(height: 32),
-                      if (_packages != null)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _PlanCard(
-                                title: 'Monthly',
-                                price: _formatPrice(_packages!['monthly']!),
-                                period: _getPeriodString(_packages!['monthly']!),
-                                isSelected: !_selectedPlan,
-                                onTap: () => setState(() => _selectedPlan = false),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _PlanCard(
-                                title: 'Yearly',
-                                price: _formatPrice(_packages!['yearly']!),
-                                period: _getPeriodString(_packages!['yearly']!),
-                                subtitle: _getDiscount(_packages!['monthly']!, _packages!['yearly']!),
-                                isSelected: _selectedPlan,
-                                onTap: () => setState(() => _selectedPlan = true),
-                              ),
-                            ),
-                          ],
+                      if (_packages != null) ...[
+                        _PlanCard(
+                          title: 'Monthly',
+                          price: _formatPrice(_packages!['monthly']!),
+                          period: _getPeriodString(_packages!['monthly']!),
+                          isSelected: !_selectedPlan,
+                          onTap: () => setState(() => _selectedPlan = false),
                         ),
+                        const SizedBox(height: 12),
+                        _PlanCard(
+                          title: 'Yearly',
+                          price: _formatPrice(_packages!['yearly']!),
+                          period: _getPeriodString(_packages!['yearly']!),
+                          subtitle: _getDiscount(_packages!['monthly']!, _packages!['yearly']!),
+                          isSelected: _selectedPlan,
+                          onTap: () => setState(() => _selectedPlan = true),
+                        ),
+                      ],
                       const SizedBox(height: 24),
                       SizedBox(
                         width: double.infinity,
@@ -361,7 +403,8 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isSelected
@@ -373,55 +416,88 @@ class _PlanCard extends StatelessWidget {
             width: 2,
           ),
         ),
-        child: Column(
+        child: Row(
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? AppTheme.brand : null,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? AppTheme.brand
+                      : Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                  width: 2,
+                ),
+                color: isSelected ? AppTheme.brand : Colors.transparent,
+              ),
+              child: isSelected
+                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  : null,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: isSelected ? AppTheme.brand : null,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppTheme.brand.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        subtitle!,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.brand,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 8),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   price,
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: isSelected ? AppTheme.brand : null,
                   ),
                 ),
                 if (period != null) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 2),
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.only(bottom: 3),
                     child: Text(
                       period!,
                       style: TextStyle(
-                        fontSize: 12,
-                        color: isSelected ? AppTheme.brand : null,
+                        fontSize: 13,
+                        color: isSelected
+                            ? AppTheme.brand
+                            : Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                       ),
                     ),
                   ),
                 ],
               ],
             ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                subtitle!,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppTheme.brand,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
           ],
         ),
       ),

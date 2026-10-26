@@ -7,6 +7,7 @@ class AppState extends ChangeNotifier {
   final List<String> history = [];
   bool hasCompletedOnboarding = false;
   bool isPremium = false;
+  bool subscriptionsEnabled = false;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -19,6 +20,7 @@ class AppState extends ChangeNotifier {
     history.addAll(prefs.getStringList('history') ?? const []);
     hasCompletedOnboarding = prefs.getBool('onboarding_complete') ?? false;
     isPremium = prefs.getBool('is_premium') ?? false;
+    subscriptionsEnabled = prefs.getBool('subscriptions_enabled') ?? false;
   }
 
   Future<void> cycleTheme() async {

@@ -2,6 +2,7 @@
 import 'home_screen.dart';
 import 'ai_chat_screen.dart';
 import 'subscription_screen.dart';
+import '../services/subscription_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +52,7 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
         actions: [
-          if (!state.isPremium)
+          if (!state.isPremium && SubscriptionService.isConfigured)
             IconButton(
               tooltip: 'Upgrade to Premium',
               onPressed: () {

@@ -82,7 +82,8 @@ class _ToolScreenState extends State<ToolScreen> {
     final state = AppStateScope.of(context);
     final favorite = state.favorites.contains(widget.tool.id);
     
-    if (widget.tool.isPremium && !state.isPremium) {
+    // Only enforce premium check if subscriptions are enabled
+    if (widget.tool.isPremium && !state.isPremium && state.subscriptionsEnabled) {
       return _PremiumLockScreen(tool: widget.tool);
     }
     

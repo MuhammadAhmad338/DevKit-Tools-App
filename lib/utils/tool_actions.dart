@@ -1,9 +1,76 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:crypto/crypto.dart';
 
 abstract final class ToolActions {
   static const _hex = '0123456789abcdef';
   static final _random = Random.secure();
+  static const _loremWords = [
+    'lorem',
+    'ipsum',
+    'dolor',
+    'sit',
+    'amet',
+    'consectetur',
+    'adipiscing',
+    'elit',
+    'sed',
+    'do',
+    'eiusmod',
+    'tempor',
+    'incididunt',
+    'ut',
+    'labore',
+    'et',
+    'dolore',
+    'magna',
+    'aliqua',
+    'enim',
+    'ad',
+    'minim',
+    'veniam',
+    'quis',
+    'nostrud',
+    'exercitation',
+    'ullamco',
+    'laboris',
+    'nisi',
+    'aliquip',
+    'ex',
+    'ea',
+    'commodo',
+    'consequat',
+    'duis',
+    'aute',
+    'irure',
+    'in',
+    'reprehenderit',
+    'voluptate',
+    'velit',
+    'esse',
+    'cillum',
+    'dolore',
+    'eu',
+    'fugiat',
+    'nulla',
+    'pariatur',
+    'excepteur',
+    'sint',
+    'occaecat',
+    'cupidatat',
+    'non',
+    'proident',
+    'sunt',
+    'culpa',
+    'qui',
+    'officia',
+    'deserunt',
+    'mollit',
+    'anim',
+    'id',
+    'est',
+    'laborum',
+  ];
   static String formatJson(String input) =>
       const JsonEncoder.withIndent('  ').convert(jsonDecode(input));
   static String minifyJson(String input) => jsonEncode(jsonDecode(input));
@@ -236,5 +303,255 @@ abstract final class ToolActions {
   static String dateToTimestamp(String input) {
     final date = DateTime.parse(input.trim());
     return 'Seconds: ${date.millisecondsSinceEpoch ~/ 1000}\nMilliseconds: ${date.millisecondsSinceEpoch}';
+  }
+
+  static String generateLoremIpsum({
+    int paragraphs = 3,
+    int sentencesPerParagraph = 5,
+  }) {
+    final result = StringBuffer();
+    for (int p = 0; p < paragraphs; p++) {
+      for (int s = 0; s < sentencesPerParagraph; s++) {
+        final sentenceLength = _random.nextInt(10) + 5;
+        final sentence = List.generate(
+          sentenceLength,
+          (_) => _loremWords[_random.nextInt(_loremWords.length)],
+        ).join(' ');
+        final capitalized =
+            '${sentence[0].toUpperCase()}${sentence.substring(1)}';
+        result.write(capitalized);
+        if (s < sentencesPerParagraph - 1) {
+          result.write('. ');
+        }
+      }
+      result.write('. ');
+      if (p < paragraphs - 1) {
+        result.write('\n\n');
+      }
+    }
+    return result.toString();
+  }
+
+  static String generateHash(String input, String algorithm) {
+    final bytes = utf8.encode(input);
+    final hash = switch (algorithm.toLowerCase()) {
+      'md5' => md5.convert(bytes),
+      'sha1' => sha1.convert(bytes),
+      'sha256' => sha256.convert(bytes),
+      _ => throw FormatException('Unsupported algorithm: $algorithm'),
+    };
+    return hash.toString();
+  }
+
+  static String generateHashes(String input) {
+    final bytes = utf8.encode(input);
+    return '''
+MD5:    ${md5.convert(bytes)}
+SHA-1:  ${sha1.convert(bytes)}
+SHA-256: ${sha256.convert(bytes)}
+''';
+  }
+
+  static String generateSlug(String input) {
+    return input
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^\p{L}\p{N}\s-]', unicode: true), '')
+        .trim()
+        .replaceAll(RegExp(r'[\s-]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+  }
+
+  static String formatYaml(String input) {
+    final lines = input.split('\n');
+    final result = StringBuffer();
+    int indentLevel = 0;
+
+    for (final line in lines) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty) continue;
+
+      if (trimmed.startsWith('- ')) {
+        result.write('  ' * indentLevel);
+        result.writeln(trimmed);
+      } else if (trimmed.endsWith(':')) {
+        result.write('  ' * indentLevel);
+        result.writeln(trimmed);
+        indentLevel++;
+      } else if (trimmed.contains(':')) {
+        final parts = trimmed.split(':');
+        result.write('  ' * indentLevel);
+        result.write(parts[0].trim());
+        result.write(': ');
+        result.writeln(parts.sublist(1).join(':').trim());
+      } else {
+        result.write('  ' * indentLevel);
+        result.writeln(trimmed);
+      }
+    }
+
+    return result.toString();
+  }
+
+  static String formatXml(String input) {
+    final lines = input.split('\n');
+    final result = StringBuffer();
+    int indentLevel = 0;
+
+    for (final line in lines) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty) continue;
+
+      if (trimmed.startsWith('</')) {
+        indentLevel--;
+        result.write('  ' * indentLevel);
+        result.writeln(trimmed);
+      } else if (trimmed.startsWith('<') && !trimmed.startsWith('<?')) {
+        if (trimmed.contains('</') || trimmed.endsWith('/>')) {
+          result.write('  ' * indentLevel);
+          result.writeln(trimmed);
+        } else {
+          result.write('  ' * indentLevel);
+          result.writeln(trimmed);
+          indentLevel++;
+        }
+      } else {
+        result.write('  ' * indentLevel);
+        result.writeln(trimmed);
+      }
+    }
+
+    return result.toString();
+  }
+
+  static String compareText(String input1, String input2) {
+    final lines1 = input1.split('\n');
+    final lines2 = input2.split('\n');
+    final maxLines = lines1.length > lines2.length
+        ? lines1.length
+        : lines2.length;
+    final result = StringBuffer();
+
+    for (int i = 0; i < maxLines; i++) {
+      final line1 = i < lines1.length ? lines1[i] : '';
+      final line2 = i < lines2.length ? lines2[i] : '';
+
+      if (line1 == line2) {
+        result.writeln('  $line1');
+      } else {
+        if (line1.isNotEmpty) {
+          result.writeln('- $line1');
+        }
+        if (line2.isNotEmpty) {
+          result.writeln('+ $line2');
+        }
+      }
+    }
+
+    return result.toString();
+  }
+
+  static String simpleMarkdownPreview(String input) {
+    return input
+        .replaceAll(RegExp(r'\*\*(.+?)\*\*'), r'<b>$1</b>')
+        .replaceAll(RegExp(r'\*(.+?)\*'), r'<i>$1</i>')
+        .replaceAll(RegExp(r'__(.+?)__'), r'<b>$1</b>')
+        .replaceAll(RegExp(r'_(.+?)_'), r'<i>$1</i>')
+        .replaceAll(RegExp(r'~~(.+?)~~'), r'<s>$1</s>')
+        .replaceAll(RegExp(r'`(.+?)`'), r'<code>$1</code>')
+        .replaceAll(RegExp(r'```(.+?)```', dotAll: true), r'<pre>$1</pre>')
+        .replaceAllMapped(RegExp(r'^(#{1,6})\s+(.+)$', multiLine: true), (match) {
+          final level = match.group(1)!.length;
+          final text = match.group(2)!;
+          return '<h$level>$text</h$level>';
+        })
+        .replaceAll(RegExp(r'\[(.+?)\]\((.+?)\)'), r'<a href="$2">$1</a>')
+        .replaceAll('\n\n', '<br><br>')
+        .replaceAll('\n', '<br>');
+  }
+
+  static String parseCron(String input) {
+    final parts = input.trim().split(RegExp(r'\s+'));
+    if (parts.length < 5) {
+      throw const FormatException('Cron expression must have 5 parts');
+    }
+
+    final descriptions = [
+      'Minute (0-59)',
+      'Hour (0-23)',
+      'Day of month (1-31)',
+      'Month (1-12)',
+      'Day of week (0-6, 0=Sunday)',
+    ];
+
+    final result = StringBuffer();
+    for (int i = 0; i < 5; i++) {
+      result.writeln('${descriptions[i]}: ${parts[i]}');
+    }
+
+    return result.toString();
+  }
+
+  static String parseUserAgent(String input) {
+    final ua = input.trim();
+    final os = <String>[];
+    final browser = <String>[];
+
+    if (ua.contains('Windows'))
+      os.add('Windows');
+    else if (ua.contains('Mac'))
+      os.add('macOS');
+    else if (ua.contains('Linux'))
+      os.add('Linux');
+    else if (ua.contains('Android'))
+      os.add('Android');
+    else if (ua.contains('iOS'))
+      os.add('iOS');
+
+    if (ua.contains('Chrome'))
+      browser.add('Chrome');
+    else if (ua.contains('Firefox'))
+      browser.add('Firefox');
+    else if (ua.contains('Safari'))
+      browser.add('Safari');
+    else if (ua.contains('Edge'))
+      browser.add('Edge');
+
+    return '''
+OS: ${os.isNotEmpty ? os.join(', ') : 'Unknown'}
+Browser: ${browser.isNotEmpty ? browser.join(', ') : 'Unknown'}
+User Agent: $ua
+''';
+  }
+
+  static String encodeHashId(int input) {
+    const alphabet =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890';
+    final result = StringBuffer();
+    var num = input;
+
+    if (num == 0) return alphabet[0];
+
+    while (num > 0) {
+      result.write(alphabet[num % alphabet.length]);
+      num ~/= alphabet.length;
+    }
+
+    return result.toString().split('').reversed.join();
+  }
+
+  static String decodeHashId(String input) {
+    const alphabet =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890';
+    final map = <String, int>{};
+    for (int i = 0; i < alphabet.length; i++) {
+      map[alphabet[i]] = i;
+    }
+
+    int result = 0;
+    for (int i = 0; i < input.length; i++) {
+      result = result * alphabet.length + (map[input[i]] ?? 0);
+    }
+
+    return result.toString();
   }
 }

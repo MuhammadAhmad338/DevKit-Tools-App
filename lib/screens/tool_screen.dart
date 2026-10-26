@@ -6,6 +6,7 @@ import '../models/dev_tool.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../utils/tool_actions.dart';
+import 'subscription_screen.dart';
 
 class ToolScreen extends StatefulWidget {
   const ToolScreen({super.key, required this.tool});
@@ -16,6 +17,7 @@ class ToolScreen extends StatefulWidget {
 
 class _ToolScreenState extends State<ToolScreen> {
   final input = TextEditingController();
+  final input2 = TextEditingController();
   final output = TextEditingController();
   String? error;
   int passwordLength = 20;
@@ -33,11 +35,15 @@ class _ToolScreenState extends State<ToolScreen> {
     if (widget.tool.id == 'timestamp') {
       input.text = '${DateTime.now().millisecondsSinceEpoch ~/ 1000}';
     }
+    if (widget.tool.id == 'lorem') {
+      output.text = ToolActions.generateLoremIpsum();
+    }
   }
 
   @override
   void dispose() {
     input.dispose();
+    input2.dispose();
     output.dispose();
     super.dispose();
   }
@@ -75,6 +81,11 @@ class _ToolScreenState extends State<ToolScreen> {
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final favorite = state.favorites.contains(widget.tool.id);
+    
+    if (widget.tool.isPremium && !state.isPremium) {
+      return _PremiumLockScreen(tool: widget.tool);
+    }
+    
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -108,6 +119,14 @@ class _ToolScreenState extends State<ToolScreen> {
               _passwordPanel()
             else if (widget.tool.id == 'words')
               _wordCounter()
+            else if (widget.tool.id == 'lorem')
+              _loremPanel()
+            else if (widget.tool.id == 'hash')
+              _hashPanel()
+            else if (widget.tool.id == 'regex')
+              _regexPanel()
+            else if (widget.tool.id == 'diff')
+              _diffPanel()
             else
               _transformPanel(),
           ],
@@ -128,6 +147,12 @@ class _ToolScreenState extends State<ToolScreen> {
       'query' => 'page=2&sort=newest or {"page": 2}',
       'json-string' => 'Enter text, or a quoted JSON string to unescape',
       'color' => '#2563EB or rgb(37, 99, 235)',
+      'yaml' => 'Enter YAML content to format',
+      'xml' => 'Enter XML content to format',
+      'cron' => '* * * * * (min hour day month weekday)',
+      'slug' => 'Enter text to convert to slug',
+      'user-agent' => 'Paste a user agent string',
+      'hash-id' => 'Enter an integer to encode, or a hash to decode',
       _ => 'Enter text',
     };
     return Column(
@@ -306,6 +331,56 @@ class _ToolScreenState extends State<ToolScreen> {
         ),
         alternate('RGB → HEX', () => ToolActions.rgbToHex(input.text)),
       ],
+      'yaml' => [
+        button(
+          'Format YAML',
+          LucideIcons.wandSparkles,
+          () => ToolActions.formatYaml(input.text),
+        ),
+      ],
+      'xml' => [
+        button(
+          'Format XML',
+          LucideIcons.wandSparkles,
+          () => ToolActions.formatXml(input.text),
+        ),
+      ],
+      'cron' => [
+        button(
+          'Parse cron',
+          LucideIcons.clock3,
+          () => ToolActions.parseCron(input.text),
+        ),
+      ],
+      'slug' => [
+        button(
+          'Generate slug',
+          LucideIcons.link,
+          () => ToolActions.generateSlug(input.text),
+        ),
+      ],
+      'user-agent' => [
+        button(
+          'Parse UA',
+          LucideIcons.smartphone,
+          () => ToolActions.parseUserAgent(input.text),
+        ),
+      ],
+      'hash-id' => [
+        button(
+          'Encode',
+          LucideIcons.tag,
+          () => ToolActions.encodeHashId(int.tryParse(input.text) ?? 0),
+        ),
+        alternate('Decode', () => ToolActions.decodeHashId(input.text)),
+      ],
+      'markdown' => [
+        button(
+          'Preview',
+          LucideIcons.eye,
+          () => ToolActions.simpleMarkdownPreview(input.text),
+        ),
+      ],
       _ => [],
     };
   }
@@ -445,6 +520,125 @@ class _ToolScreenState extends State<ToolScreen> {
       ),
     ],
   );
+
+  Widget _loremPanel() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _generatorPanel(
+        label: 'Generated Lorem Ipsum',
+        generate: () => ToolActions.generateLoremIpsum(),
+      ),
+      const SizedBox(height: 14),
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          onPressed: () => setState(() => output.text = ToolActions.generateLoremIpsum(
+            paragraphs: 3,
+            sentencesPerParagraph: 5,
+          )),
+          icon: const Icon(LucideIcons.refreshCw),
+          label: const Text('Generate another'),
+        ),
+      ),
+    ],
+  );
+
+  Widget _hashPanel() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      TextField(
+        controller: input,
+        decoration: const InputDecoration(
+          hintText: 'Enter text to hash',
+        ),
+      ),
+      const SizedBox(height: 16),
+      FilledButton.icon(
+        onPressed: () => _run(() => ToolActions.generateHashes(input.text)),
+        icon: const Icon(LucideIcons.hash),
+        label: const Text('Generate hashes'),
+      ),
+      const SizedBox(height: 16),
+      TextField(
+        controller: output,
+        readOnly: true,
+        maxLines: 10,
+        style: const TextStyle(fontFamily: 'monospace'),
+        decoration: const InputDecoration(
+          hintText: 'Hashes will appear here',
+          alignLabelWithHint: true,
+        ),
+      ),
+    ],
+  );
+
+  Widget _regexPanel() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      TextField(
+        controller: input,
+        decoration: const InputDecoration(
+          hintText: 'Enter regular expression',
+        ),
+      ),
+      const SizedBox(height: 16),
+      TextField(
+        decoration: const InputDecoration(
+          hintText: 'Enter test string',
+        ),
+      ),
+      const SizedBox(height: 16),
+      const Card(
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Text('Regex matching will be displayed here'),
+        ),
+      ),
+    ],
+  );
+
+  Widget _diffPanel() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      TextField(
+        controller: input,
+        minLines: 5,
+        maxLines: 8,
+        decoration: const InputDecoration(
+          hintText: 'Original text',
+          alignLabelWithHint: true,
+        ),
+      ),
+      const SizedBox(height: 16),
+      TextField(
+        controller: input2,
+        minLines: 5,
+        maxLines: 8,
+        decoration: const InputDecoration(
+          hintText: 'Modified text',
+          alignLabelWithHint: true,
+        ),
+      ),
+      const SizedBox(height: 16),
+      FilledButton.icon(
+        onPressed: () => _run(() => ToolActions.compareText(input.text, input2.text)),
+        icon: const Icon(LucideIcons.gitCompare),
+        label: const Text('Compare'),
+      ),
+      const SizedBox(height: 16),
+      TextField(
+        controller: output,
+        readOnly: true,
+        minLines: 8,
+        maxLines: 16,
+        style: const TextStyle(fontFamily: 'monospace'),
+        decoration: const InputDecoration(
+          hintText: 'Differences will appear here',
+          alignLabelWithHint: true,
+        ),
+      ),
+    ],
+  );
 }
 
 class _ToolHeader extends StatelessWidget {
@@ -492,6 +686,88 @@ class _ToolHeader extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _PremiumLockScreen extends StatelessWidget {
+  const _PremiumLockScreen({required this.tool});
+  final DevTool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tool.title),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: AppTheme.brand.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  LucideIcons.lock,
+                  size: 48,
+                  color: AppTheme.brand,
+                ),
+              ),
+              const SizedBox(height: 32),
+              const Text(
+                'Premium Feature',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '${tool.title} is a premium feature. Upgrade to unlock access.',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const SubscriptionScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(LucideIcons.crown),
+                  label: const Text('Upgrade to Premium'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppTheme.brand,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Maybe later'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

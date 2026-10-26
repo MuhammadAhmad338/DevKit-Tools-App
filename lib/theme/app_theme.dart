@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {
-  static const Color brand = Color(0xFF2563EB);
-  static const Color brandDark = Color(0xFF60A5FA);
-  static const Color accent = Color(0xFF14B8A6);
-  static const Color accentDark = Color(0xFF2DD4BF);
-  static const Color highlight = Color(0xFF06B6D4);
+  static const Color brand = Color(0xFF06B6D4);
+  static const Color brandDark = Color(0xFF22D3EE);
+  static const Color accent = Color(0xFF0891B2);
+  static const Color accentDark = Color(0xFF06B6D4);
+  static const Color highlight = Color(0xFF14B8A6);
   static const Color favorite = Color(0xFFF59E0B);
   static ThemeData get light => _theme(Brightness.light);
   static ThemeData get dark => _theme(Brightness.dark);

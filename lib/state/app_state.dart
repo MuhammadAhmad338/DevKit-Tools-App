@@ -6,6 +6,7 @@ class AppState extends ChangeNotifier {
   final Set<String> favorites = {};
   final List<String> history = [];
   bool hasCompletedOnboarding = false;
+  bool isPremium = false;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -17,6 +18,7 @@ class AppState extends ChangeNotifier {
     favorites.addAll(prefs.getStringList('favorites') ?? const []);
     history.addAll(prefs.getStringList('history') ?? const []);
     hasCompletedOnboarding = prefs.getBool('onboarding_complete') ?? false;
+    isPremium = prefs.getBool('is_premium') ?? false;
   }
 
   Future<void> cycleTheme() async {
@@ -51,6 +53,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('onboarding_complete', true);
+  }
+
+  Future<void> setPremium(bool value) async {
+    isPremium = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_premium', value);
   }
 }
 

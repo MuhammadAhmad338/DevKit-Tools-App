@@ -7,9 +7,12 @@ import 'package:devkittoolsapp/screens/overview_screen.dart'
     show OverviewScreen;
 import 'package:devkittoolsapp/screens/getstarted_screen.dart'
     show GetStartedScreen;
+import 'package:devkittoolsapp/services/subscription_service.dart'
+    show SubscriptionService;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SubscriptionService.configure();
   final appState = AppState();
   await appState.load();
   runApp(DevKitToolsApp(state: appState));

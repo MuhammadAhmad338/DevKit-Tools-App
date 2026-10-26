@@ -41,6 +41,30 @@ class ToolCard extends StatelessWidget {
                     child: Icon(tool.icon, color: toolColor),
                   ),
                   const Spacer(),
+                  if (tool.isPremium)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppTheme.brand.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(LucideIcons.crown, size: 12, color: AppTheme.brand),
+                          const SizedBox(width: 4),
+                          Text(
+                            'PRO',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.brand,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const Spacer(),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: favorite ? 'Remove favorite' : 'Add favorite',

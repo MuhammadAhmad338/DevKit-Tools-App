@@ -1,7 +1,9 @@
 
 import 'home_screen.dart';
 import 'ai_chat_screen.dart';
+import 'subscription_screen.dart';
 import '../state/app_state.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -49,6 +51,16 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
         actions: [
+          if (!state.isPremium)
+            IconButton(
+              tooltip: 'Upgrade to Premium',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const SubscriptionScreen()),
+                );
+              },
+              icon: const Icon(LucideIcons.crown, color: AppTheme.brand),
+            ),
           IconButton(
             tooltip: 'Theme: ${state.themeMode.name}',
             onPressed: state.cycleTheme,

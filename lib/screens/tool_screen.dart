@@ -708,38 +708,41 @@ class _PremiumLockScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 100,
-                height: 100,
+                width: 76,
+                height: 76,
                 decoration: BoxDecoration(
                   color: AppTheme.brand.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   LucideIcons.lock,
-                  size: 48,
+                  size: 36,
                   color: AppTheme.brand,
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               const Text(
-                'Premium Feature',
+                'Pro Feature',
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(
-                '${tool.title} is a premium feature. Upgrade to unlock access.',
+                '${tool.title} is available exclusively with DevKit Pro. Upgrade to unlock complete access.',
                 style: TextStyle(
-                  fontSize: 16,
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  fontSize: 13.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  height: 1.35,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
+                height: 48,
                 child: FilledButton.icon(
                   onPressed: () {
                     Navigator.of(context).push(
@@ -748,22 +751,35 @@ class _PremiumLockScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(LucideIcons.crown),
-                  label: const Text('Upgrade to Premium'),
+                  icon: const Icon(LucideIcons.crown, size: 16),
+                  label: const Text(
+                    'Upgrade to Pro',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.1,
+                    ),
+                  ),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppTheme.brand,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(13),
                     ),
+                    elevation: 0,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Maybe later'),
+                child: Text(
+                  'Maybe later',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ],
           ),

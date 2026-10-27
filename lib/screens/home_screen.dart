@@ -50,44 +50,84 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (!widget.favoritesOnly) ...[
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(22),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppTheme.brand, Color(0xFF0891B2)],
+                      gradient: LinearGradient(
+                        colors: Theme.of(context).brightness == Brightness.dark
+                            ? [
+                                const Color(0xFF13222D),
+                                const Color(0xFF0F172A),
+                              ]
+                            : [
+                                const Color(0xFF0284C7),
+                                const Color(0xFF06B6D4),
+                              ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppTheme.brand.withValues(alpha: 0.25)
+                            : Colors.white.withValues(alpha: 0.25),
+                        width: 1,
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.brand.withValues(alpha: .22),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
+                          color: AppTheme.brand.withValues(alpha: .12),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
                         ),
                       ],
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Your developer toolkit,\nright in your pocket.',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 25,
-                            height: 1.15,
-                            fontWeight: FontWeight.w800,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(LucideIcons.sparkles, size: 11, color: Colors.white),
+                              SizedBox(width: 4),
+                              Text(
+                                'OFFLINE DEVELOPER SUITE',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: 10),
-                        Text(
-                          'Fast, private, and available offline.',
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Developer tools,\nright in your pocket.',
                           style: TextStyle(
-                            color: Color(0xFFDBEAFE),
-                            fontSize: 14,
+                            color: Colors.white,
+                            fontSize: 20,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Fast, secure, and private on-device utilities.',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontSize: 12.5,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                 ],
                 SizedBox(
                   height: 44,
@@ -196,9 +236,9 @@ class _HomeScreenState extends State<HomeScreen> {
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 260,
-                mainAxisExtent: 174,
-                crossAxisSpacing: 4,
-                mainAxisSpacing: 4,
+                mainAxisExtent: 148,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
               ),
               delegate: SliverChildBuilderDelegate((context, index) {
                 final tool = filtered[index];

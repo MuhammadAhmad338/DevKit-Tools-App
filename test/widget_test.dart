@@ -1,4 +1,4 @@
-import 'package:devkittoolsapp/app.dart';
+import 'package:devkittoolsapp/main.dart';
 import 'package:devkittoolsapp/state/app_state.dart';
 import 'package:devkittoolsapp/utils/tool_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +14,7 @@ void main() {
   ) async {
     final state = AppState();
     await state.load();
+    await state.completeOnboarding();
     await tester.pumpWidget(DevKitToolsApp(state: state));
     expect(find.text('Build faster. Anywhere.'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1400));

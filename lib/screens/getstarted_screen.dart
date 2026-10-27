@@ -19,19 +19,22 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
       stepNumber: 1,
       icon: LucideIcons.grid2x2,
       title: 'Browse Tools',
-      description: 'Explore our collection of developer tools organized by category. Search or filter to find exactly what you need.',
+      description:
+          'Explore our curated collection of developer utilities organized by category. Search or filter instantly.',
     ),
     OnboardingStep(
       stepNumber: 2,
       icon: LucideIcons.star,
       title: 'Save Favorites',
-      description: 'Star your most-used tools for quick access. They\'ll appear in the Favorites tab for instant reach.',
+      description:
+          'Star your most frequently used tools for fast, one-tap access from the dedicated Favorites tab.',
     ),
     OnboardingStep(
       stepNumber: 3,
       icon: LucideIcons.sparkles,
       title: 'AI Assistant',
-      description: 'Need help? Ask our AI assistant for coding guidance, explanations, or quick solutions.',
+      description:
+          'Ask our smart assistant for coding help, syntax explanations, regex patterns, and quick answers.',
     ),
   ];
 
@@ -44,7 +47,7 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
   void _nextPage() {
     if (_currentPage < _steps.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeInOut,
       );
     } else {
@@ -62,6 +65,7 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -69,13 +73,14 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
             Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: TextButton(
                   onPressed: _completeOnboarding,
                   child: Text(
                     'Skip',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                      fontSize: 13,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -103,42 +108,41 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
                     children: List.generate(
                       _steps.length,
                       (index) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: _currentPage == index ? 24 : 8,
-                        height: 8,
+                        duration: const Duration(milliseconds: 250),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: _currentPage == index ? 22 : 6,
+                        height: 6,
                         decoration: BoxDecoration(
                           color: _currentPage == index
                               ? AppTheme.brand
-                              : Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(4),
+                              : theme.colorScheme.outlineVariant,
+                          borderRadius: BorderRadius.circular(3),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
+                    height: 48,
+                    child: FilledButton(
                       onPressed: _nextPage,
-                      style: ElevatedButton.styleFrom(
+                      style: FilledButton.styleFrom(
                         backgroundColor: AppTheme.brand,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(13),
                         ),
+                        elevation: 0,
                       ),
                       child: Text(
                         _currentPage == _steps.length - 1
                             ? 'Get Started'
                             : 'Next',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
+                          letterSpacing: -0.1,
                         ),
                       ),
                     ),
@@ -164,30 +168,32 @@ class _OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: AppTheme.brand.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
               'Step ${step.stepNumber} of $totalSteps',
               style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
                 color: AppTheme.brand,
+                letterSpacing: 0.4,
               ),
             ),
           ),
           const SizedBox(height: 24),
           Container(
-            width: 140,
-            height: 140,
+            width: 100,
+            height: 100,
             decoration: BoxDecoration(
               color: AppTheme.brand.withValues(alpha: 0.1),
               shape: BoxShape.circle,
@@ -195,25 +201,26 @@ class _OnboardingPage extends StatelessWidget {
             child: Icon(
               step.icon,
               color: AppTheme.brand,
-              size: 72,
+              size: 48,
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 28),
           Text(
             step.title,
             style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           Text(
             step.description,
             style: TextStyle(
-              fontSize: 16,
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-              height: 1.5,
+              fontSize: 13.5,
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.4,
             ),
             textAlign: TextAlign.center,
           ),

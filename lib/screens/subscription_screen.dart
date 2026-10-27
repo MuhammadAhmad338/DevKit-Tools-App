@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/subscription_service.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
@@ -55,7 +55,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     if (!SubscriptionService.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Store billing is initializing. Please try again shortly.'),
+          content: Text(
+            'Store billing is initializing. Please try again shortly.',
+          ),
         ),
       );
       return;
@@ -75,9 +77,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_getUserFriendlyError(e))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_getUserFriendlyError(e))));
       }
     } finally {
       if (mounted) {
@@ -90,7 +92,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     if (!SubscriptionService.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Store billing is initializing. Please try again shortly.'),
+          content: Text(
+            'Store billing is initializing. Please try again shortly.',
+          ),
         ),
       );
       return;
@@ -105,16 +109,18 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isPremium ? 'Purchases restored successfully!' : 'No active subscription found.',
+              isPremium
+                  ? 'Purchases restored successfully!'
+                  : 'No active subscription found.',
             ),
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_getUserFriendlyError(e))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_getUserFriendlyError(e))));
       }
     } finally {
       if (mounted) {
@@ -222,7 +228,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             // Refined Pro Badge & Header
             Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.brand.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
@@ -278,7 +287,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 color: theme.colorScheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                  color: theme.colorScheme.outlineVariant.withValues(
+                    alpha: 0.6,
+                  ),
                   width: 0.9,
                 ),
               ),
@@ -299,13 +310,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   _FeatureItem(
                     icon: LucideIcons.gitCompare,
                     title: 'Diff Checker',
-                    description: 'Instant side-by-side text difference comparisons',
+                    description:
+                        'Instant side-by-side text difference comparisons',
                   ),
                   SizedBox(height: 12),
                   _FeatureItem(
                     icon: LucideIcons.sparkles,
                     title: 'Unlimited AI Chat',
-                    description: 'Full access to coding guidance and syntax support',
+                    description:
+                        'Full access to coding guidance and syntax support',
                   ),
                 ],
               ),
@@ -315,9 +328,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             if (_statusNotice != null) ...[
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -385,7 +403,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         width: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : Text(
@@ -425,7 +445,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               'Subscriptions automatically renew unless canceled. You can cancel anytime in Google Play Store settings.',
               style: TextStyle(
                 fontSize: 11,
-                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                color: theme.colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.7,
+                ),
                 height: 1.35,
               ),
               textAlign: TextAlign.center,
@@ -543,7 +565,9 @@ class _PlanCard extends StatelessWidget {
                 border: Border.all(
                   color: isSelected
                       ? AppTheme.brand
-                      : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                      : theme.colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.4,
+                        ),
                   width: 1.5,
                 ),
               ),
